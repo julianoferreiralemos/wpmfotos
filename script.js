@@ -51,6 +51,25 @@ const heroArrows = heroCarousel?.querySelectorAll("[data-hero-direction]") ?? []
 const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 let activeHeroSlide = 0;
 let heroAutoplayTimer;
+let heroRequestId = 0;
+let heroImagesReady = false;
+
+const heroImagesPromise = Promise.all(heroSlides.map((slide) => {
+  const image = slide.querySelector("img");
+  if (!image) return Promise.resolve();
+
+  const loaded = image.complete
+    ? Promise.resolve()
+    : new Promise((resolve) => {
+        image.addEventListener("load", resolve, { once: true });
+        image.addEventListener("error", resolve, { once: true });
+      });
+
+  return loaded.then(() => image.decode?.().catch(() => undefined));
+})).then(() => {
+  heroImagesReady = true;
+  startHeroAutoplay();
+});
 
 function stopHeroAutoplay() {
   window.clearInterval(heroAutoplayTimer);
@@ -59,7 +78,7 @@ function stopHeroAutoplay() {
 
 function startHeroAutoplay() {
   stopHeroAutoplay();
-  if (!heroCarousel || heroSlides.length < 2 || reducedMotion || document.hidden) return;
+  if (!heroCarousel || heroSlides.length < 2 || !heroImagesReady || reducedMotion || document.hidden) return;
   if (heroCarousel.matches(":hover") || heroCarousel.contains(document.activeElement)) return;
   heroAutoplayTimer = window.setInterval(() => showHeroSlide(activeHeroSlide + 1), 6500);
 }
@@ -77,16 +96,11 @@ function activateHeroSlide(index) {
 function showHeroSlide(index) {
   if (!heroSlides.length) return;
   const nextIndex = (index + heroSlides.length) % heroSlides.length;
-  const image = heroSlides[nextIndex].querySelector("img");
+  const requestId = ++heroRequestId;
   stopHeroAutoplay();
-  if (image?.dataset.src) {
-    image.addEventListener("load", () => activateHeroSlide(nextIndex), { once: true });
-    image.addEventListener("error", () => activateHeroSlide(nextIndex), { once: true });
-    image.src = image.dataset.src;
-    delete image.dataset.src;
-    return;
-  }
-  activateHeroSlide(nextIndex);
+  heroImagesPromise.then(() => {
+    if (requestId === heroRequestId) activateHeroSlide(nextIndex);
+  });
 }
 
 heroArrows.forEach((button) => {
