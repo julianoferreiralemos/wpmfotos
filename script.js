@@ -45,4 +45,65 @@ document.querySelectorAll(".carousel-button").forEach((button) => {
   });
 });
 
+const heroCarousel = document.querySelector("#hero-carousel");
+const heroSlides = Array.from(heroCarousel?.querySelectorAll(".hero-slide") ?? []);
+const heroArrows = heroCarousel?.querySelectorAll("[data-hero-direction]") ?? [];
+const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+let activeHeroSlide = 0;
+let heroAutoplayTimer;
+
+function stopHeroAutoplay() {
+  window.clearInterval(heroAutoplayTimer);
+  heroAutoplayTimer = undefined;
+}
+
+function startHeroAutoplay() {
+  stopHeroAutoplay();
+  if (!heroCarousel || heroSlides.length < 2 || reducedMotion || document.hidden) return;
+  if (heroCarousel.matches(":hover") || heroCarousel.contains(document.activeElement)) return;
+  heroAutoplayTimer = window.setInterval(() => showHeroSlide(activeHeroSlide + 1), 6500);
+}
+
+function activateHeroSlide(index) {
+  activeHeroSlide = (index + heroSlides.length) % heroSlides.length;
+  heroSlides.forEach((slide, slideIndex) => {
+    const isActive = slideIndex === activeHeroSlide;
+    slide.classList.toggle("is-active", isActive);
+    slide.setAttribute("aria-hidden", String(!isActive));
+  });
+  startHeroAutoplay();
+}
+
+function showHeroSlide(index) {
+  if (!heroSlides.length) return;
+  const nextIndex = (index + heroSlides.length) % heroSlides.length;
+  const image = heroSlides[nextIndex].querySelector("img");
+  stopHeroAutoplay();
+  if (image?.dataset.src) {
+    image.addEventListener("load", () => activateHeroSlide(nextIndex), { once: true });
+    image.addEventListener("error", () => activateHeroSlide(nextIndex), { once: true });
+    image.src = image.dataset.src;
+    delete image.dataset.src;
+    return;
+  }
+  activateHeroSlide(nextIndex);
+}
+
+heroArrows.forEach((button) => {
+  button.addEventListener("click", () => {
+    const direction = button.dataset.heroDirection === "next" ? 1 : -1;
+    showHeroSlide(activeHeroSlide + direction);
+  });
+});
+
+heroCarousel?.addEventListener("mouseenter", stopHeroAutoplay);
+heroCarousel?.addEventListener("mouseleave", startHeroAutoplay);
+heroCarousel?.addEventListener("focusin", stopHeroAutoplay);
+heroCarousel?.addEventListener("focusout", () => window.setTimeout(startHeroAutoplay, 0));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopHeroAutoplay();
+  else startHeroAutoplay();
+});
+startHeroAutoplay();
+
 document.querySelector("#year").textContent = new Date().getFullYear();

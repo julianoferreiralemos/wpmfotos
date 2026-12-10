@@ -60,6 +60,17 @@ h1 em, h2 em { font-family: Georgia, serif; color: var(--gold-light); font-weigh
 .note-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); color: var(--gold); font-family: var(--font-display); font-size: 16px; }
 .hero-art { position: relative; min-height: 495px; }
 .hero-image { position: absolute; inset: 18px 22px 20px 30px; overflow: hidden; background: radial-gradient(ellipse at 58% 40%, rgba(215, 182, 94, .29), transparent 38%), linear-gradient(140deg, #353025 0%, #1c1a16 48%, #11110f 100%); }
+.hero-carousel { isolation: isolate; }
+.hero-carousel::before { z-index: 1; }
+.hero-slides { position: absolute; inset: 0; z-index: 0; }
+.hero-slide { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity .7s var(--ease), visibility .7s; }
+.hero-slide.is-active { visibility: visible; opacity: 1; }
+.hero-slide img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.hero-carousel-arrow { position: absolute; z-index: 4; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; transform: translateY(-50%); border: 1px solid rgba(240, 217, 130, .7); border-radius: 50%; background: rgba(8, 8, 8, .58); color: var(--gold-light); font-size: 31px; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.hero-carousel-arrow:hover, .hero-carousel-arrow:focus-visible { border-color: var(--gold-light); background: var(--gold); color: #111; outline: none; }
+.hero-carousel-arrow:focus-visible { box-shadow: 0 0 0 3px rgba(240, 217, 130, .32); }
+.hero-carousel-prev { left: 15px; }
+.hero-carousel-next { right: 15px; }
 .hero-image::before, .image-slot::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .045) 35.2%, transparent 35.7%), radial-gradient(ellipse at 78% 80%, rgba(0, 0, 0, .35), transparent 54%); pointer-events: none; }
 .hero-art-frame { position: absolute; inset: 0 0 0 2px; border: 1px solid rgba(215, 182, 94, .36); transform: translate(8px, -3px); pointer-events: none; }
 .hero-stamp { position: absolute; right: -19px; bottom: 37px; display: flex; align-items: center; gap: 10px; background: var(--gold); color: #111; padding: 15px 18px; box-shadow: 0 12px 35px #0008; }
@@ -119,6 +130,9 @@ h1 em, h2 em { font-family: Georgia, serif; color: var(--gold-light); font-weigh
 .carousel-button:hover, .carousel-button:focus-visible { background: var(--gold); color: #111; }
 .portfolio-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 44px) / 3); gap: 22px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--gold) #24231f; padding: 0 0 20px; }
 .portfolio-slide { position: relative; min-height: 390px; scroll-snap-align: start; overflow: hidden; background: radial-gradient(ellipse at 54% 35%, rgba(215, 182, 94, .26), transparent 38%), linear-gradient(145deg, #373126, #171714 72%); }
+.portfolio-slide[data-image-slot="Portfólio — foto 3"] .slot-image,
+.portfolio-slide[data-image-slot="Portfólio — foto 4"] .slot-image,
+.portfolio-slide[data-image-slot="Portfólio — foto 11"] .slot-image { object-fit: cover; object-position: center top; }
 .portfolio-slide:nth-child(2) { background: radial-gradient(ellipse at 60% 43%, rgba(104, 121, 108, .35), transparent 42%), linear-gradient(145deg, #26312b, #171815 72%); }
 .portfolio-slide:nth-child(3) { background: radial-gradient(ellipse at 40% 36%, rgba(166, 113, 103, .28), transparent 42%), linear-gradient(145deg, #322524, #181513 72%); }
 .portfolio-slide:nth-child(4) { background: radial-gradient(ellipse at 58% 35%, rgba(143, 117, 162, .27), transparent 42%), linear-gradient(145deg, #302a36, #151416 72%); }
@@ -234,6 +248,9 @@ h1 em, h2 em { font-family: Georgia, serif; color: var(--gold-light); font-weigh
   .hero-note { margin-top: 29px; }
   .hero-art { min-height: 390px; }
   .hero-image { inset: 14px 17px 15px; }
+  .hero-carousel-arrow { width: 38px; height: 38px; font-size: 27px; }
+  .hero-carousel-prev { left: 10px; }
+  .hero-carousel-next { right: 10px; }
   .hero-art-frame { inset: 0; }
   .hero-stamp { right: -6px; bottom: 27px; padding: 12px 15px; }
   .scroll-cue { bottom: 25px; font-size: 9px; }
